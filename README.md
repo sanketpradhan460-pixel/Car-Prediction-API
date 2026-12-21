@@ -1,211 +1,284 @@
-# 🚗 Car Price Prediction System
-### Machine Learning | FastAPI | Python | Data Science
+# 🚗 Car Price Prediction API
 
-An intelligent **Car Price Prediction System** that estimates the resale value of a car based on its specifications and features using Machine Learning. The project integrates a trained ML model with a FastAPI backend to provide fast, reliable, and real-time predictions.
+An end-to-end Machine Learning API that predicts the estimated selling price of a car based on its specifications using a trained Regression model.
 
----
+The project integrates **FastAPI, Docker, Redis, Joblib, Prometheus, and Grafana** to build, deploy, cache, and monitor a machine learning prediction service.
+
+The trained model is serialized using Joblib and integrated into a REST API for real-time predictions. Redis is used for caching and data storage, while Prometheus and Grafana provide monitoring and performance visualization.
 
 ## 🌟 Project Overview
 
-Buying or selling a used car can be challenging when determining its fair market value. This project aims to simplify the process by using Machine Learning to predict car prices based on important factors such as:
+This project demonstrates how a traditional Machine Learning model can be transformed into a deployable and monitorable API service.
 
-- Brand and Model
-- Manufacturing Year
-- Present Market Price
-- Kilometers Driven
-- Fuel Type
-- Seller Type
-- Transmission Type
-- Previous Owners
+### Key Features
 
-The trained model learns patterns from historical car data and predicts an estimated selling price based on user input.
-
-## ✨ Key Features
-
-- 🤖 **Machine Learning Integration:** Predicts car prices using a trained ML model.
-- ⚡ **FastAPI Backend:** Provides high-performance REST API endpoints.
-- 📊 **Data Preprocessing:** Handles categorical features and prepares data for prediction.
-- 🎯 **Real-Time Predictions:** Generates price estimates from user-provided car details.
-- 🔌 **RESTful API:** Makes model predictions accessible through HTTP requests.
-- 📖 **Interactive API Documentation:** Supports Swagger UI for easy API testing.
-- 🧩 **Modular Architecture:** Separates model training, preprocessing, and API logic.
+- **Machine Learning:** Car price prediction using a trained Regression model.
+- **Model Serialization:** Saved and loaded the trained model using Joblib.
+- **FastAPI:** RESTful API for handling prediction requests.
+- **Docker:** Containerized application for consistent deployment.
+- **Redis:** Used for caching prediction results and storing application data.
+- **Prometheus:** Collects API performance and application metrics.
+- **Grafana:** Visualizes monitoring metrics through dashboards.
+- **Render:** Cloud deployment of the API.
 
 ## 🛠️ Tech Stack
 
-| Category | Technologies |
+| Technology | Purpose |
 |---|---|
-| Programming Language | Python |
-| Machine Learning | Scikit-learn |
-| Data Analysis | Pandas, NumPy |
-| Data Visualization | Matplotlib, Seaborn |
-| Backend Framework | FastAPI |
-| API Server | Uvicorn |
-| Model Serialization | Joblib / Pickle |
-| API Testing | Swagger UI / Postman |
-| Version Control | Git & GitHub |
+| Python | Core programming language |
+| Scikit-learn | Machine Learning |
+| Regression | Car price prediction |
+| Joblib | Model serialization |
+| FastAPI | Backend REST API |
+| Redis | Caching and data storage |
+| Docker | Application containerization |
+| Prometheus | Metrics collection |
+| Grafana | Monitoring dashboards |
+| Render | Cloud deployment |
 
-## 🏗️ Project Architecture
+## 🏗️ System Architecture
 
 ```text
-              User Input
-                  |
-                  ▼
-          FastAPI Backend
-                  |
-                  ▼
-         Input Validation
-              (Pydantic)
-                  |
-                  ▼
-        Data Preprocessing
-                  |
-                  ▼
-          Trained ML Model
-                  |
-                  ▼
-          Price Prediction
-                  |
-                  ▼
-          JSON API Response
+             User / Client
+                   |
+                   v
+             FastAPI Server
+                   |
+                   v
+           Input Validation
+                   |
+                   v
+             Redis Cache
+              /       \
+         Cache Hit   Cache Miss
+             |           |
+             |           v
+             |      Joblib Model
+             |           |
+             |           v
+             |     Price Prediction
+             |           |
+             |           v
+             |      Store in Redis
+             |           |
+             +-----------+
+                   |
+                   v
+            Prediction Response
+                   |
+                   v
+             Prometheus
+                   |
+                   v
+               Grafana
+             Monitoring
+
+       Docker Containerization
+                   |
+                   v
+              Render Cloud
 ```
 
 ## 📂 Project Structure
 
 ```text
-Car-Price-Prediction/
-│
-├── dataset/
-│   └── car_data.csv
-│
-├── models/
-│   └── car_price_model.pkl
-│
-├── notebooks/
-│   └── model_training.ipynb
+Car-Price-Prediction-API/
 │
 ├── app/
+│   ├── __init__.py
 │   ├── main.py
+│   ├── model.py
 │   ├── schemas.py
-│   └── model.py
+│   └── redis_client.py
+│
+├── model/
+│   └── car_price_model.joblib
+│
+├── training/
+│   └── train_model.py
+│
+├── monitoring/
+│   └── prometheus.yml
 │
 ├── requirements.txt
-├── README.md
-└── .gitignore
+├── Dockerfile
+├── docker-compose.yml
+├── .dockerignore
+├── .gitignore
+└── README.md
 ```
 
-*Note: Adjust the folder structure according to your actual repository.*
+*Note: Update the structure above to match your actual repository.*
 
-## ⚙️ Installation & Setup
+## ⚙️ Installation and Setup
 
 ### 1. Clone the Repository
 
 ```bash
 git clone YOUR_GITHUB_REPOSITORY_URL
+cd Car-Price-Prediction-API
 ```
 
-### 2. Navigate to the Project Directory
-
-```bash
-cd Car-Price-Prediction
-```
-
-### 3. Create a Virtual Environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-### 4. Activate the Environment
+Activate the environment:
 
-**Windows CMD:**
+**Windows PowerShell:**
 
-```bash
-venv\Scripts\activate
+```powershell
+.\venv\Scripts\Activate.ps1
 ```
 
-### 5. Install Dependencies
+**Linux / macOS:**
+
+```bash
+source venv/bin/activate
+```
+
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 6. Run the FastAPI Server
+### 4. Configure Environment Variables
+
+Configure the Redis connection and other application settings using environment variables.
+
+For example:
+
+```env
+REDIS_URL=redis://localhost:6379
+```
+
+Use your actual Redis connection URL and keep credentials in environment variables.
+
+### 5. Run the FastAPI Application
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-### 7. Access API Documentation
-
-Open your browser and visit:
+The API will be available at:
 
 ```text
-http://127.0.0.1:8000/docs
+http://127.0.0.1:8000
 ```
 
-You can interactively test the prediction API using Swagger UI.
+### 6. Explore API Documentation
 
-## 🔗 API Endpoints
+FastAPI automatically generates interactive API documentation.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Welcome message |
-| GET | `/health` | API health check |
-| POST | `/predict` | Predict car selling price |
+- Swagger UI: `http://127.0.0.1:8000/docs`
+- ReDoc: `http://127.0.0.1:8000/redoc`
 
-### Example Prediction Request
+## 🐳 Docker Setup
 
-```json
-{
-    "year": 2018,
-    "present_price": 8.5,
-    "kms_driven": 25000,
-    "fuel_type": "Petrol",
-    "seller_type": "Dealer",
-    "transmission": "Manual",
-    "owner": 0
-}
+The application is containerized using Docker.
+
+Build the Docker image:
+
+```bash
+docker build -t car-price-api .
 ```
 
-*Example input — adapt the fields to match your actual API schema.*
+Run the container:
 
-## 📈 Machine Learning Workflow
+```bash
+docker run -p 8000:8000 car-price-api
+```
 
-1. **Data Collection:** Load the historical car dataset.
-2. **Exploratory Data Analysis:** Understand distributions, correlations, and feature relationships.
-3. **Data Preprocessing:** Handle categorical variables and prepare features.
-4. **Feature Engineering:** Select relevant features for price prediction.
-5. **Model Training:** Train and evaluate suitable regression algorithms.
-6. **Model Evaluation:** Compare model performance using regression metrics.
-7. **Model Serialization:** Save the trained model for reuse.
-8. **API Integration:** Connect the trained model with FastAPI for real-time inference.
+If you use Docker Compose to run FastAPI and Redis together:
 
-## 🎯 Project Objectives
+```bash
+docker compose up --build
+```
 
-- Apply Machine Learning concepts to a real-world regression problem.
-- Build and integrate an ML model with a production-oriented backend framework.
-- Understand REST API development and model deployment workflows.
-- Create a modular and scalable ML application.
+To stop the containers:
 
-## 🚀 Future Improvements
+```bash
+docker compose down
+```
 
-- Develop an interactive frontend using HTML, CSS, and JavaScript.
-- Deploy the application on a cloud platform.
-- Add more car brands and updated market datasets.
-- Implement model monitoring and prediction logging.
-- Build a user-friendly dashboard for price analysis.
-- Integrate a PostgreSQL database to store prediction history.
+## ⚡ Redis Caching
+
+Redis is integrated to improve API efficiency by caching prediction results.
+
+**How caching works:**
+
+1. A client sends a car specification to the API.
+2. The API checks Redis for an existing prediction.
+3. If the result exists, it returns the cached prediction.
+4. Otherwise, the ML model generates a prediction.
+5. The result is stored in Redis for future requests.
+
+This reduces unnecessary model inference for repeated requests.
+
+## 📊 Monitoring with Prometheus and Grafana
+
+The application integrates Prometheus and Grafana for monitoring.
+
+**Prometheus:**
+- Collects application metrics.
+- Tracks API request activity.
+- Helps monitor API performance.
+
+**Grafana:**
+- Visualizes collected metrics.
+- Provides monitoring dashboards.
+- Helps analyze API behavior and performance.
+
+## ☁️ Deployment
+
+The FastAPI application is deployed using **Render**.
+
+Deployment workflow:
+
+1. Push the project to GitHub.
+2. Connect the GitHub repository to Render.
+3. Configure the build and start commands.
+4. Configure environment variables.
+5. Deploy the application.
+6. Test the deployed API endpoints.
+
+**Live API:** [Add your Render deployment URL here]
+
+**API Documentation:** [Add your deployed /docs URL here]
+
+## 🔮 Future Improvements
+
+- Add authentication and authorization.
+- Introduce automated model retraining.
+- Add model versioning and experiment tracking using MLflow.
+- Improve caching strategies and cache invalidation.
+- Add automated testing using Pytest.
+- Implement CI/CD pipelines using GitHub Actions.
+- Add advanced monitoring and alerting.
+- Improve prediction accuracy through model comparison and hyperparameter tuning.
+
+## 🎯 Learning Outcomes
+
+Through this project, I explored:
+
+- Deploying trained Machine Learning models through REST APIs.
+- Integrating FastAPI with a serialized ML model.
+- Containerizing Python applications using Docker.
+- Implementing Redis-based caching.
+- Monitoring API performance using Prometheus and Grafana.
+- Deploying Python backend applications to the cloud.
 
 ## 👨‍💻 Author
 
 **Sanket Pradhan**
 
-B.Tech | Computer Science & Engineering
+AI/ML Engineer in the making | CSE Student | Python & C++ Developer
 
-Interested in Machine Learning, Artificial Intelligence, Backend Development, and Data Science.
+Interested in Machine Learning, Deep Learning, Backend Development, and MLOps.
 
 ---
 
-⭐ If you find this project interesting, consider giving this repository a star!
-
-**Built with Python, Machine Learning & FastAPI.**
+⭐ If you find this project interesting, consider giving it a star!
