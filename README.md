@@ -1,284 +1,186 @@
-# 🚗 Car Price Prediction API
+# Car Price Prediction API
 
-An end-to-end Machine Learning API that predicts the estimated selling price of a car based on its specifications using a trained Regression model.
+An end-to-end Machine Learning REST API that predicts the estimated selling price of a used car based on its specifications using a trained Random Forest Regression model.
 
-The project integrates **FastAPI, Docker, Redis, Joblib, Prometheus, and Grafana** to build, deploy, cache, and monitor a machine learning prediction service.
+Built with **FastAPI, scikit-learn, Joblib, Redis, Docker, Prometheus, Grafana**, and configured for **Render** deployment.
 
-The trained model is serialized using Joblib and integrated into a REST API for real-time predictions. Redis is used for caching and data storage, while Prometheus and Grafana provide monitoring and performance visualization.
-
-## 🌟 Project Overview
-
-This project demonstrates how a traditional Machine Learning model can be transformed into a deployable and monitorable API service.
-
-### Key Features
-
-- **Machine Learning:** Car price prediction using a trained Regression model.
-- **Model Serialization:** Saved and loaded the trained model using Joblib.
-- **FastAPI:** RESTful API for handling prediction requests.
-- **Docker:** Containerized application for consistent deployment.
-- **Redis:** Used for caching prediction results and storing application data.
-- **Prometheus:** Collects API performance and application metrics.
-- **Grafana:** Visualizes monitoring metrics through dashboards.
-- **Render:** Cloud deployment of the API.
-
-## 🛠️ Tech Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Core programming language |
-| Scikit-learn | Machine Learning |
-| Regression | Car price prediction |
-| Joblib | Model serialization |
-| FastAPI | Backend REST API |
-| Redis | Caching and data storage |
-| Docker | Application containerization |
-| Prometheus | Metrics collection |
-| Grafana | Monitoring dashboards |
-| Render | Cloud deployment |
-
-## 🏗️ System Architecture
+## Project Structure
 
 ```text
-             User / Client
-                   |
-                   v
-             FastAPI Server
-                   |
-                   v
-           Input Validation
-                   |
-                   v
-             Redis Cache
-              /       \
-         Cache Hit   Cache Miss
-             |           |
-             |           v
-             |      Joblib Model
-             |           |
-             |           v
-             |     Price Prediction
-             |           |
-             |           v
-             |      Store in Redis
-             |           |
-             +-----------+
-                   |
-                   v
-            Prediction Response
-                   |
-                   v
-             Prometheus
-                   |
-                   v
-               Grafana
-             Monitoring
-
-       Docker Containerization
-                   |
-                   v
-              Render Cloud
-```
-
-## 📂 Project Structure
-
-```text
-Car-Price-Prediction-API/
-│
+.
 ├── app/
 │   ├── __init__.py
 │   ├── main.py
-│   ├── model.py
-│   ├── schemas.py
-│   └── redis_client.py
-│
-├── model/
-│   └── car_price_model.joblib
-│
+│   ├── api/
+│   │   ├── __init__.py
+│   │   ├── routes_auth.py
+│   │   └── routes_predict.py
+│   ├── cache/
+│   │   └── redis_cache.py
+│   ├── core/
+│   │   ├── config.py
+│   │   ├── dependencies.py
+│   │   ├── exceptions.py
+│   │   └── security.py
+│   ├── middleware/
+│   │   └── logging_middleware.py
+│   ├── models/
+│   │   └── model.joblib
+│   └── services/
+│       └── model_service.py
+├── DataSet/
+│   └── car-details.csv
 ├── training/
-│   └── train_model.py
-│
-├── monitoring/
-│   └── prometheus.yml
-│
-├── requirements.txt
-├── Dockerfile
-├── docker-compose.yml
+│   ├── __init__.py
+│   ├── train_model.py
+│   └── train_utils.py
 ├── .dockerignore
+├── .env.example
 ├── .gitignore
+├── docker-compose.yml
+├── Dockerfile
+├── prometheus.yml
+├── render.yaml
+├── requirements.txt
 └── README.md
 ```
 
-*Note: Update the structure above to match your actual repository.*
+## API Endpoints & Localhost Links
 
-## ⚙️ Installation and Setup
+When running locally with Uvicorn or Docker Compose on port `8000`:
 
-### 1. Clone the Repository
+- **API Root:** http://localhost:8000/
+- **Health Check:** http://localhost:8000/health
+- **Swagger UI (Interactive Docs):** http://localhost:8000/docs
+- **ReDoc:** http://localhost:8000/redoc
+- **Prometheus Metrics:** http://localhost:8000/metrics
+- **Login Endpoint:** `POST http://localhost:8000/login`
+- **Predict Endpoint:** `POST http://localhost:8000/predict`
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd Car-Price-Prediction-API
+When running the full Docker Compose stack:
+
+- **Prometheus UI:** http://localhost:9090
+- **Grafana UI:** http://localhost:3000
+
+### 1. Login (`POST /login`)
+
+```json
+{
+  "username": "sanket",
+  "password": "<AUTH_PASSWORD>"
+}
 ```
 
-### 2. Create a Virtual Environment
+Response:
 
-```bash
-python -m venv venv
+```json
+{
+  "access_token": "<JWT_TOKEN>",
+  "token_type": "bearer"
+}
 ```
 
-Activate the environment:
+### 2. Predict (`POST /predict`)
 
-**Windows PowerShell:**
+Required headers:
+- `api-key`: value of `API_KEY` (default local `.env`: `demo-key`)
+- `token`: `<JWT_TOKEN>` returned from `/login`
 
-```powershell
-.\venv\Scripts\Activate.ps1
+Request body:
+
+```json
+{
+  "company": "Maruti",
+  "year": 2018,
+  "owner": "First",
+  "fuel": "Petrol",
+  "seller_type": "Individual",
+  "transmission": "Manual",
+  "km_driven": 45000,
+  "mileage_mpg": 48.0,
+  "engine_cc": 1197.0,
+  "max_power_bhp": 81.8,
+  "torque_nm": 113.0,
+  "seats": 5.0
+}
 ```
 
-**Linux / macOS:**
+Response:
 
-```bash
-source venv/bin/activate
+```json
+{
+  "predicted_price": "512,345.67"
+}
 ```
 
-### 3. Install Dependencies
+## Local Setup
 
-```bash
-pip install -r requirements.txt
-```
+1. Create and activate a virtual environment:
 
-### 4. Configure Environment Variables
+   ```powershell
+   python -m venv venv
+   .\venv\Scripts\Activate.ps1
+   ```
 
-Configure the Redis connection and other application settings using environment variables.
+2. Install dependencies:
 
-For example:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-```env
-REDIS_URL=redis://localhost:6379
-```
+3. Copy `.env.example` to `.env` and configure your values:
 
-Use your actual Redis connection URL and keep credentials in environment variables.
+   ```env
+   API_KEY=demo-key
+   JWT_SECRET_KEY=secret
+   AUTH_USERNAME=sanket
+   AUTH_PASSWORD=change-this-password
+   REDIS_URL=redis://localhost:6379
+   MODEL_PATH=app/models/model.joblib
+   ```
 
-### 5. Run the FastAPI Application
+   Redis is optional: if Redis is not running or `REDIS_URL` is empty, the API automatically bypasses the cache and returns live model predictions.
 
-```bash
-uvicorn app.main:app --reload
-```
+4. Run the API:
 
-The API will be available at:
+   ```bash
+   uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+   ```
 
-```text
-http://127.0.0.1:8000
-```
+## Docker Setup
 
-### 6. Explore API Documentation
-
-FastAPI automatically generates interactive API documentation.
-
-- Swagger UI: `http://127.0.0.1:8000/docs`
-- ReDoc: `http://127.0.0.1:8000/redoc`
-
-## 🐳 Docker Setup
-
-The application is containerized using Docker.
-
-Build the Docker image:
+Build and run the API container:
 
 ```bash
 docker build -t car-price-api .
+docker run -p 8000:8000 --env-file .env car-price-api
 ```
 
-Run the container:
-
-```bash
-docker run -p 8000:8000 car-price-api
-```
-
-If you use Docker Compose to run FastAPI and Redis together:
+Run the full stack (FastAPI, Redis, Prometheus, Grafana):
 
 ```bash
 docker compose up --build
 ```
 
-To stop the containers:
+Stop the stack:
 
 ```bash
 docker compose down
 ```
 
-## ⚡ Redis Caching
+## Retrain the Model
 
-Redis is integrated to improve API efficiency by caching prediction results.
+```bash
+python -m training.train_model
+```
 
-**How caching works:**
+## Deploy on Render
 
-1. A client sends a car specification to the API.
-2. The API checks Redis for an existing prediction.
-3. If the result exists, it returns the cached prediction.
-4. Otherwise, the ML model generates a prediction.
-5. The result is stored in Redis for future requests.
+This repository includes a valid `render.yaml` Blueprint and production `Dockerfile` (respecting Render's dynamic `$PORT` environment variable and `/health` check).
 
-This reduces unnecessary model inference for repeated requests.
-
-## 📊 Monitoring with Prometheus and Grafana
-
-The application integrates Prometheus and Grafana for monitoring.
-
-**Prometheus:**
-- Collects application metrics.
-- Tracks API request activity.
-- Helps monitor API performance.
-
-**Grafana:**
-- Visualizes collected metrics.
-- Provides monitoring dashboards.
-- Helps analyze API behavior and performance.
-
-## ☁️ Deployment
-
-The FastAPI application is deployed using **Render**.
-
-Deployment workflow:
-
-1. Push the project to GitHub.
-2. Connect the GitHub repository to Render.
-3. Configure the build and start commands.
-4. Configure environment variables.
-5. Deploy the application.
-6. Test the deployed API endpoints.
-
-**Live API:** [Add your Render deployment URL here]
-
-**API Documentation:** [Add your deployed /docs URL here]
-
-## 🔮 Future Improvements
-
-- Add authentication and authorization.
-- Introduce automated model retraining.
-- Add model versioning and experiment tracking using MLflow.
-- Improve caching strategies and cache invalidation.
-- Add automated testing using Pytest.
-- Implement CI/CD pipelines using GitHub Actions.
-- Add advanced monitoring and alerting.
-- Improve prediction accuracy through model comparison and hyperparameter tuning.
-
-## 🎯 Learning Outcomes
-
-Through this project, I explored:
-
-- Deploying trained Machine Learning models through REST APIs.
-- Integrating FastAPI with a serialized ML model.
-- Containerizing Python applications using Docker.
-- Implementing Redis-based caching.
-- Monitoring API performance using Prometheus and Grafana.
-- Deploying Python backend applications to the cloud.
-
-## 👨‍💻 Author
-
-**Sanket Pradhan**
-
-AI/ML Engineer in the making | CSE Student | Python & C++ Developer
-
-Interested in Machine Learning, Deep Learning, Backend Development, and MLOps.
-
----
-
-⭐ If you find this project interesting, consider giving it a star!
+1. Commit and push these changes to the `main` branch on GitHub.
+2. In Render, click **New +** -> **Blueprint** and connect your repository.
+3. Render automatically reads `render.yaml`, builds the Docker image, generates `API_KEY` and `JWT_SECRET_KEY`, and checks `/health`.
+4. Optional environment variables you can configure in the Render Dashboard:
+   - `AUTH_USERNAME` / `AUTH_PASSWORD` (defaults to `sanket` / `2006` if unset — change these in production!)
+   - `REDIS_URL` (attach a Render Key Value / Upstash Redis URL to enable caching)
