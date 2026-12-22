@@ -1,11 +1,14 @@
-from fastapi import FastAPI,Request
+import logging
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 
-def register_exception_handler(app:FastAPI):
+def register_exception_handler(app: FastAPI):
     @app.exception_handler(Exception)
-    async def unhandled_exception_handler(request:Request,exc:Exception):
+    async def unhandled_exception_handler(request: Request, exc: Exception):
+        logging.exception(f"Unhandled exception on {request.method} {request.url}: {exc}")
         return JSONResponse(
             status_code=500,
-            content={'detail':str(exc)}
+            content={"detail": "Internal server error"},
         )
+

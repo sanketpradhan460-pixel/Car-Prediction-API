@@ -8,7 +8,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler,OneHotEncoder
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import root_mean_squared_error
-from training .train_utils import DATA_FILE_PATH,MODEL_DIR,MODEL_PATH
+from training.train_utils import DATA_FILE_PATH, MODEL_DIR, MODEL_PATH
 
 df=(
     pd
@@ -40,27 +40,31 @@ cat_pipe=Pipeline(
         ('encode',OneHotEncoder(handle_unknown='ignore',sparse_output=False))
     ]
 )
-prerprocessor=ColumnTransformer(
+preprocessor = ColumnTransformer(
     transformers=[
-        ('num',num_pipe,num_cols),
-        ('cat',cat_pipe,cat_cols)
+        ("num", num_pipe, num_cols),
+        ("cat", cat_pipe, cat_cols),
     ]
 )
-rf=RandomForestRegressor(
+rf = RandomForestRegressor(
     n_estimators=10,
     max_depth=5,
-    random_state=42
+    random_state=42,
 )
 
-rf_model=Pipeline(
+rf_model = Pipeline(
     steps=[
-        ('preprocess',prerprocessor),
-        ('reg',rf)
+        ("preprocess", preprocessor),
+        ("reg", rf),
     ]
 )
 
-rf_model.fit(x_train,y_train)
+rf_model.fit(x_train, y_train)
+y_pred = rf_model.predict(x_test)
+rmse = root_mean_squared_error(y_test, y_pred)
+print(f"Test RMSE: {rmse:,.2f}")
 
-os.makedirs(MODEL_DIR,exist_ok=True)
-joblib.dump(rf_model,MODEL_PATH)
+os.makedirs(MODEL_DIR, exist_ok=True)
+joblib.dump(rf_model, MODEL_PATH)
+print(f"Saved model to {MODEL_PATH}")
 

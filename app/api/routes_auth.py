@@ -1,19 +1,21 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
+from app.core.config import settings
 from app.core.security import create_token
 
-
-router=APIRouter()
-
-class Authinput(BaseModel):
-    username:str
-    password:str
+router = APIRouter()
 
 
-@router.post('/login')
-def login(auth:Authinput):
-    if auth.username == 'sanket' and (auth.password == '2006'):
-        token=create_token({"sub":auth.username})
-        return {'access token':token}
+class AuthInput(BaseModel):
+    username: str
+    password: str
 
-    return {'error':'ivalid credentials'}
+
+@router.post("/login")
+def login(auth: AuthInput):
+    if auth.username == settings.AUTH_USERNAME and auth.password == settings.AUTH_PASSWORD:
+        token = create_token({"sub": auth.username})
+        return {"access_token": token, "token_type": "bearer"}
+
+    raise HTTPException(status_code=401, detail="Invalid credentials")
+

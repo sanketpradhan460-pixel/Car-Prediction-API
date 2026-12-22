@@ -1,24 +1,25 @@
-from fastapi import Header,HTTPException
+from fastapi import Header, HTTPException
 from app.core.config import settings
 from app.core.security import verify_token
 
 
-def get_api_key(api_key:str=Header(...)):
+def get_api_key(api_key: str = Header(..., alias="api-key")):
     if api_key != settings.API_KEY:
         raise HTTPException(
             status_code=403,
-            detail='invalid api key'
+            detail="Invalid API key",
         )
+    return api_key
 
 
-def get_current_user(token:str=HTTPException(...)):
-    payload=verify_token(token)
+def get_current_user(token: str = Header(..., alias="token")):
+    payload = verify_token(token)
     if not payload:
         raise HTTPException(
             status_code=401,
-            deatil='invalid jwt token'
+            detail="Invalid JWT token",
         )
-
     return payload
+
 
 
